@@ -16,6 +16,7 @@
   <meta name="geo.position" content="48.3637913;8.9623627">
   <meta name="ICBM" content="48.3637913, 8.9623627">
   <link rel="canonical" href="https://www.lutzbeck-hechingen.de">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Lutz Beck – Fassadensanierung, Bauwerksabdichtungen &amp; Sanierung | Hechingen">
   <meta property="og:description" content="Seit über 30 Jahren zuverlässig. Fassadensanierung, Bauwerksabdichtungen, Kellerabdichtung und Pflasterarbeiten im Raum Hechingen &amp; Zollernalbkreis.">
@@ -1706,6 +1707,10 @@
 
           <div data-reveal="left">
             <form class="contact-form" id="contactForm" novalidate aria-label="Kontaktformular Lutz Beck">
+              <input type="hidden" name="access_key" value="66591719-22fb-471d-b2a1-5a67187795c5">
+              <input type="hidden" name="subject" value="Neue Angebotsanfrage – Lutz Beck Bauwerksabdichtungen">
+              <input type="hidden" name="from_name" value="Website Kontaktformular">
+              <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
 
               <div class="form-row">
                 <div class="form-group">
@@ -2172,31 +2177,37 @@
     const form    = document.getElementById('contactForm');
     const success = document.getElementById('formSuccess');
     if (form && success) {
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!form.checkValidity()) { form.reportValidity(); return; }
 
-        const name    = document.getElementById('f-name').value.trim();
-        const phone   = document.getElementById('f-phone').value.trim();
-        const email   = document.getElementById('f-email').value.trim();
-        const svcEl   = document.getElementById('f-leistung');
-        const service = svcEl ? svcEl.options[svcEl.selectedIndex].text : '';
-        const message = document.getElementById('f-message').value.trim();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Wird gesendet …';
 
-        const subject = encodeURIComponent('Angebotsanfrage – ' + name);
-        const body    = encodeURIComponent(
-          'Name: ' + name + '\n' +
-          'Telefon: ' + phone + '\n' +
-          (email ? 'E-Mail: ' + email + '\n' : '') +
-          'Gewünschte Leistung: ' + service + '\n\n' +
-          'Nachricht:\n' + message
-        );
+        try {
+          const response = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            body: new FormData(form)
+          });
+          const data = await response.json();
 
-        window.location.href = 'mailto:Falk.beck@web.de?subject=' + subject + '&body=' + body;
-
-        form.style.display = 'none';
-        success.classList.add('is-visible');
-        success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (data.success) {
+            form.style.display = 'none';
+            success.classList.add('is-visible');
+            success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+            alert('Fehler beim Senden. Bitte versuchen Sie es erneut oder rufen Sie uns direkt an.');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'Anfrage absenden <i data-lucide="arrow-right" aria-hidden="true" width="16" height="16"></i>';
+            lucide.createIcons();
+          }
+        } catch {
+          alert('Fehler beim Senden. Bitte prüfen Sie Ihre Internetverbindung.');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = 'Anfrage absenden <i data-lucide="arrow-right" aria-hidden="true" width="16" height="16"></i>';
+          lucide.createIcons();
+        }
       });
     }
 
